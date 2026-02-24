@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lincoln Center Board Room</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a0a0f;--surface:#12121a;--card:#1a1a28;--border:#2a2a3a;--accent:#c9a84c;--accent2:#8b7332;--text:#e8e6e3;--muted:#8a8a9a;--green:#4caf50;--red:#ef5350;--blue:#42a5f5}
+body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.header{background:linear-gradient(135deg,#0d0d15,#151525);border-bottom:1px solid var(--border);padding:24px 40px;display:flex;align-items:center;justify-content:space-between}
+.header h1{font-size:28px;font-weight:400;letter-spacing:2px;color:var(--accent)}
+.header .subtitle{font-size:13px;color:var(--muted);letter-spacing:4px;text-transform:uppercase;margin-top:4px}
+.header .date-badge{background:var(--card);border:1px solid var(--border);padding:10px 20px;border-radius:4px;text-align:right}
+.header .date-badge .day{font-size:15px;color:var(--text)}
+.header .date-badge .time{font-size:12px;color:var(--muted);margin-top:2px}
+.dashboard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding:28px 40px;max-width:1400px;margin:0 auto}
+@media(max-width:1100px){.dashboard{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.dashboard{grid-template-columns:1fr;padding:16px}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:24px;transition:border-color .2s}
+.card:hover{border-color:var(--accent2)}
+.card-title{font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title .icon{font-size:16px}
+.full-width{grid-column:1/-1}
+.two-col{grid-column:span 2}
+@media(max-width:1100px){.two-col{grid-column:span 1}}
+
+/* Meeting list */
+.meeting{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--border)}
+.meeting:last-child{border-bottom:none}
+.meeting-name{font-size:15px;color:var(--text)}
+.meeting-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.meeting-date{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:3px;font-size:10px;letter-spacing:1px;text-transform:uppercase;margin-left:8px}
+.badge-upcoming{background:rgba(201,168,76,.15);color:var(--accent)}
+.badge-urgent{background:rgba(239,83,80,.15);color:var(--red)}
+
+/* Financials */
+.fin-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:14px}
+.fin-row:last-child{border-bottom:none}
+.fin-label{color:var(--muted)}
+.fin-val{font-variant-numeric:tabular-nums}
+.fin-val.positive{color:var(--green)}
+.fin-val.negative{color:var(--red)}
+
+/* Capital projects */
+.project{padding:14px 0;border-bottom:1px solid var(--border)}
+.project:last-child{border-bottom:none}
+.project-header{display:flex;justify-content:space-between;align-items:center}
+.project-name{font-size:14px}
+.project-budget{font-size:13px;color:var(--muted)}
+.progress-bar{height:4px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .5s}
+
+/* Key dates */
+.date-item{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.date-item:last-child{border-bottom:none}
+.date-marker{width:48px;text-align:center;flex-shrink:0}
+.date-marker .month{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--accent)}
+.date-marker .day-num{font-size:20px;font-weight:300;color:var(--text)}
+.date-info{font-size:13px;color:var(--muted);line-height:1.5}
+.date-info strong{color:var(--text);font-weight:400}
+
+/* Resident companies */
+.company{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.company:last-child{border-bottom:none}
+.company-name{font-size:14px}
+.company-stat{font-size:12px;color:var(--muted)}
+
+/* Notes */
+.note{padding:12px 0;border-bottom:1px solid var(--border);font-size:13px;line-height:1.6;color:var(--muted)}
+.note:last-child{border-bottom:none}
+.note .note-label{color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
+
+/* Footer */
+.footer{text-align:center;padding:32px;font-size:11px;color:var(--muted);letter-spacing:2px;border-top:1px solid var(--border);margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Lincoln Center Board Room</h1>
+    <div class="subtitle">Board Preparation Dashboard</div>
+  </div>
+  <div class="date-badge">
+    <div class="day" id="currentDate"></div>
+    <div class="time" id="currentTime"></div>
+  </div>
+</div>
+
+<div class="dashboard">
+
+  <!-- Upcoming Meetings -->
+  <div class="card two-col">
+    <div class="card-title"><span class="icon">📋</span> Upcoming Board Meetings</div>
+    <div class="meeting">
+      <div>
+        <div class="meeting-name">Executive Committee <span class="badge badge-upcoming">Next</span></div>
+        <div class="meeting-meta">David Geffen Hall — Kaplan Penthouse, 4:00 PM</div>
+      </div>
+      <div class="meeting-date">Mar 11, 2026</div>
+    </div>
+    <div class="meeting">
+      <div>
+        <div class="meeting-name">Full Board of Directors</div>
+        <div class="meeting-meta">Annual Spring Meeting — Kaplan Penthouse, 10:00 AM</div>
+      </div>
+      <div class="meeting-date">Mar 25, 2026</div>
+    </div>
+    <div class="meeting">
+      <div>
+        <div class="meeting-name">Finance & Audit Committee</div>
+        <div class="meeting-meta">Virtual — Q3 FY2026 Review</div>
+      </div>
+      <div class="meeting-date">Apr 8, 2026</div>
+    </div>
+    <div class="meeting">
+      <div>
+        <div class="meeting-name">Investment Committee</div>
+        <div class="meeting-meta">Endowment Performance & Asset Allocation</div>
+      </div>
+      <div class="meeting-date">Apr 22, 2026</div>
+    </div>
+    <div class="meeting">
+      <div>
+        <div class="meeting-name">Annual Gala Planning Review</div>
+        <div class="meeting-meta">Development Office — Final Approvals</div>
+      </div>
+      <div class="meeting-date">May 6, 2026</div>
+    </div>
+  </div>
+
+  <!-- Financial Summary -->
+  <div class="card">
+    <div class="card-title"><span class="icon">💰</span> Financial Overview — FY2026</div>
+    <div class="fin-row"><span class="fin-label">Total Revenue</span><span class="fin-val">$287.4M</span></div>
+    <div class="fin-row"><span class="fin-label">Operating Expenses</span><span class="fin-val">$271.8M</span></div>
+    <div class="fin-row"><span class="fin-label">Operating Surplus</span><span class="fin-val positive">+$15.6M</span></div>
+    <div class="fin-row"><span class="fin-label">Endowment (est.)</span><span class="fin-val">$1.34B</span></div>
+    <div class="fin-row"><span class="fin-label">Endowment YTD Return</span><span class="fin-val positive">+8.2%</span></div>
+    <div class="fin-row"><span class="fin-label">Annual Fund Progress</span><span class="fin-val">$42.1M / $50M</span></div>
+    <div class="fin-row"><span class="fin-label">Capital Campaign</span><span class="fin-val">$548M / $600M</span></div>
+    <div style="margin-top:12px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Annual Fund — 84% of goal</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:84%"></div></div>
+    </div>
+    <div style="margin-top:10px">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:6px">Capital Campaign — 91% of goal</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:91%"></div></div>
+    </div>
+  </div>
+
+  <!-- Capital Projects -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🏗</span> Capital Projects</div>
+    <div class="project">
+      <div class="project-header">
+        <span class="project-name">Geffen Hall Renovation (Phase 2)</span>
+        <span class="project-budget">$52M remaining</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:78%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">78% complete — acoustic fine-tuning in progress</div>
+    </div>
+    <div class="project">
+      <div class="project-header">
+        <span class="project-name">Alice Tully Hall Systems Upgrade</span>
+        <span class="project-budget">$8.2M</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:35%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">35% complete — HVAC & lighting retrofit</div>
+    </div>
+    <div class="project">
+      <div class="project-header">
+        <span class="project-name">Public Spaces Accessibility Initiative</span>
+        <span class="project-budget">$4.7M</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:60%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">60% complete — elevator & pathway modernization</div>
+    </div>
+    <div class="project">
+      <div class="project-header">
+        <span class="project-name">Digital Infrastructure Modernization</span>
+        <span class="project-budget">$3.1M</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:45%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">45% complete — ticketing & CRM platform migration</div>
+    </div>
+  </div>
+
+  <!-- Resident Companies -->
+  <div class="card">
+    <div class="card-title"><span class="icon">🎭</span> Resident Companies — Season Status</div>
+    <div class="company">
+      <div>
+        <div class="company-name">New York Philharmonic</div>
+        <div class="company-stat">2025–26 Season · Dudamel, Music Director</div>
+      </div>
+      <div style="font-size:13px;color:var(--green)">94% capacity</div>
+    </div>
+    <div class="company">
+      <div>
+        <div class="company-name">Metropolitan Opera</div>
+        <div class="company-stat">2025–26 Season · Nézet-Séguin</div>
+      </div>
+      <div style="font-size:13px;color:var(--green)">87% capacity</div>
+    </div>
+    <div class="company">
+      <div>
+        <div class="company-name">New York City Ballet</div>
+        <div class="company-stat">Winter Season · Peck, Artistic Director</div>
+      </div>
+      <div style="font-size:13px;color:var(--green)">91% capacity</div>
+    </div>
+    <div class="company">
+      <div>
+        <div class="company-name">Lincoln Center Theater</div>
+        <div class="company-stat">Current: Vivian Beaumont + Mitzi Newhouse</div>
+      </div>
+      <div style="font-size:13px;color:var(--text)">82% capacity</div>
+    </div>
+    <div class="company">
+      <div>
+        <div class="company-name">Jazz at Lincoln Center</div>
+        <div class="company-stat">Rose Theater + Appel Room · Marsalis</div>
+      </div>
+      <div style="font-size:13px;color:var(--green)">88% capacity</div>
+    </div>
+    <div class="company">
+      <div>
+        <div class="company-name">The Juilliard School</div>
+        <div class="company-stat">Academic Year 2025–26</div>
+      </div>
+      <div style="font-size:13px;color:var(--muted)">Enrollment: 585</div>
+    </div>
+    <div class="company">
+      <div>
+        <div class="company-name">School of American Ballet</div>
+        <div class="company-stat">Spring Term</div>
+      </div>
+      <div style="font-size:13px;color:var(--muted)">Enrollment: 200</div>
+    </div>
+    <div class="company">
+      <div>
+        <div class="company-name">Film at Lincoln Center</div>
+        <div class="company-stat">Film Society — year-round programming</div>
+      </div>
+      <div style="font-size:13px;color:var(--text)">76% capacity</div>
+    </div>
+  </div>
+
+  <!-- Key Dates & Events -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📅</span> Key Dates</div>
+    <div class="date-item">
+      <div class="date-marker"><div class="month">Mar</div><div class="day-num">7</div></div>
+      <div class="date-info"><strong>NYPO: Dudamel Conducts Mahler 9</strong><br>David Geffen Hall — Season highlight</div>
+    </div>
+    <div class="date-item">
+      <div class="date-marker"><div class="month">Mar</div><div class="day-num">14</div></div>
+      <div class="date-info"><strong>Met Opera: New Production — Don Giovanni</strong><br>Opening night, Metropolitan Opera House</div>
+    </div>
+    <div class="date-item">
+      <div class="date-marker"><div class="month">Apr</div><div class="day-num">2</div></div>
+      <div class="date-info"><strong>NYCB Spring Gala</strong><br>David H. Koch Theater — Major fundraiser</div>
+    </div>
+    <div class="date-item">
+      <div class="date-marker"><div class="month">Apr</div><div class="day-num">18</div></div>
+      <div class="date-info"><strong>Lincoln Center Gala 2026</strong><br>Annual benefit — $3.2M target</div>
+    </div>
+    <div class="date-item">
+      <div class="date-marker"><div class="month">May</div><div class="day-num">1</div></div>
+      <div class="date-info"><strong>Juilliard Commencement</strong><br>Class of 2026</div>
+    </div>
+    <div class="date-item">
+      <div class="date-marker"><div class="month">Jun</div><div class="day-num">15</div></div>
+      <div class="date-info"><strong>Summer for the City Festival Begins</strong><br>Free outdoor programming through August</div>
+    </div>
+  </div>
+
+  <!-- Board Notes / Action Items -->
+  <div class="card">
+    <div class="card-title"><span class="icon">📝</span> Action Items & Notes</div>
+    <div class="note">
+      <div class="note-label">Priority</div>
+      Capital campaign final $52M push — identify 3-5 major gift prospects for spring cultivation events
+    </div>
+    <div class="note">
+      <div class="note-label">Follow-Up</div>
+      Geffen Hall Phase 2 acoustic consultant report due March 15 — review before spring board meeting
+    </div>
+    <div class="note">
+      <div class="note-label">Governance</div>
+      Three board seats expiring June 2026 — Nominating Committee to present slate by April board meeting
+    </div>
+    <div class="note">
+      <div class="note-label">Strategic</div>
+      Digital ticketing RFP responses received — Technology Committee recommendation expected March
+    </div>
+    <div class="note">
+      <div class="note-label">Community</div>
+      Summer for the City 2026 budget approval needed — programming expanded to 8 weeks, $2.4M budget
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">LINCOLN CENTER BOARD ROOM · CONFIDENTIAL · PREPARED FOR BOARD USE ONLY</div>
+
+<script>
+function updateClock(){
+  const now=new Date();
+  const opts={weekday:'long',year:'numeric',month:'long',day:'numeric'};
+  document.getElementById('currentDate').textContent=now.toLocaleDateString('en-US',opts);
+  document.getElementById('currentTime').textContent=now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+updateClock();
+setInterval(updateClock,30000);
+</script>
+</body>
+</html>
