@@ -91,6 +91,59 @@ body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:va
 
 /* Footer */
 .footer{text-align:center;padding:32px;font-size:11px;color:var(--muted);letter-spacing:2px;border-top:1px solid var(--border);margin-top:20px}
+
+/* === iPad Portrait (768-1024px) === */
+@media(min-width:768px) and (max-width:1024px) and (orientation:portrait){
+  .header{padding:20px 24px;flex-direction:column;align-items:flex-start;gap:12px}
+  .header h1{font-size:24px}
+  .header .date-badge{align-self:flex-end}
+  .dashboard{grid-template-columns:1fr 1fr;gap:16px;padding:20px 24px}
+  .two-col{grid-column:1/-1}
+  .full-width{grid-column:1/-1}
+  .card{padding:20px}
+  .meeting-name{font-size:14px}
+  .fin-row{font-size:13px}
+  .company-name{font-size:13px}
+  .vault-tabs{gap:6px}
+  .vault-tab{padding:5px 10px;font-size:10px}
+  .doc-item{flex-wrap:wrap;gap:8px}
+  .doc-dl{margin-top:4px}
+}
+
+/* === iPad Landscape (1024-1366px) === */
+@media(min-width:1025px) and (max-width:1366px) and (orientation:landscape){
+  .header{padding:20px 32px}
+  .header h1{font-size:26px}
+  .dashboard{grid-template-columns:1fr 1fr 1fr;gap:18px;padding:24px 32px;max-width:1366px}
+  .card{padding:22px}
+}
+
+/* === Print Stylesheet === */
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;color-adjust:exact!important}
+  body{background:#fff!important;color:#1a1a1a!important;font-size:11pt}
+  :root{--bg:#fff;--surface:#f5f5f5;--card:#fff;--border:#ccc;--accent:#8b6914;--text:#1a1a1a;--muted:#555}
+  .header{background:#fff!important;border-bottom:2px solid #8b6914;padding:16px 24px}
+  .header h1{color:#8b6914;font-size:22pt}
+  .header .subtitle{color:#555}
+  .header .date-badge{background:#f5f5f5;border-color:#ccc}
+  .dashboard{display:block;padding:0 24px}
+  .card{background:#fff!important;border:1px solid #ddd;border-radius:0;padding:16px;margin-bottom:16px;break-inside:avoid;page-break-inside:avoid}
+  .card:hover{border-color:#ddd}
+  .card-title{color:#8b6914}
+  .progress-bar{background:#ddd}
+  .progress-fill{background:#8b6914}
+  .fin-val.positive{color:#2e7d32!important}
+  .fin-val.negative{color:#c62828!important}
+  .badge-upcoming{background:#f5f0e0;color:#8b6914;border:1px solid #8b6914}
+  .badge-urgent{background:#fde0df;color:#c62828;border:1px solid #c62828}
+  .vault-tab,.doc-dl,.doc-search{display:none!important}
+  #documentVault .doc-item{border-bottom:1px solid #ddd}
+  #documentVault .doc-item .doc-details{flex:1}
+  .footer{color:#888;border-top:1px solid #ccc}
+  a{color:#8b6914;text-decoration:none}
+  .two-col,.full-width{grid-column:auto}
+}
 </style>
 </head>
 <body>
