@@ -72,6 +72,23 @@ body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:va
 .note:last-child{border-bottom:none}
 .note .note-label{color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:2px;margin-bottom:4px}
 
+/* Document Vault */
+.vault-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.vault-tab{padding:6px 14px;border-radius:3px;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all .2s}
+.vault-tab:hover{border-color:var(--accent2);color:var(--text)}
+.vault-tab.active{background:rgba(201,168,76,.12);border-color:var(--accent);color:var(--accent)}
+.doc-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.doc-item:last-child{border-bottom:none}
+.doc-icon{font-size:18px;margin-right:12px;flex-shrink:0}
+.doc-details{flex:1;min-width:0}
+.doc-name{font-size:14px;color:var(--text)}
+.doc-meta{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:12px;flex-wrap:wrap}
+.doc-dl{padding:6px 16px;border-radius:3px;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid var(--accent2);background:transparent;color:var(--accent);transition:all .2s;text-decoration:none;white-space:nowrap}
+.doc-dl:hover{background:rgba(201,168,76,.15);border-color:var(--accent)}
+.doc-search{width:100%;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:4px;color:var(--text);font-size:13px;font-family:inherit;margin-bottom:16px;outline:none;transition:border-color .2s}
+.doc-search:focus{border-color:var(--accent2)}
+.doc-search::placeholder{color:var(--muted)}
+
 /* Footer */
 .footer{text-align:center;padding:32px;font-size:11px;color:var(--muted);letter-spacing:2px;border-top:1px solid var(--border);margin-top:20px}
 </style>
@@ -303,6 +320,21 @@ body{font-family:'Georgia','Times New Roman',serif;background:var(--bg);color:va
     </div>
   </div>
 
+  <!-- Document Vault -->
+  <div class="card full-width" id="documentVault">
+    <div class="card-title"><span class="icon">📁</span> Document Vault</div>
+    <input type="text" class="doc-search" id="docSearch" placeholder="Search documents…">
+    <div class="vault-tabs" id="vaultTabs">
+      <button class="vault-tab active" data-cat="all">All</button>
+      <button class="vault-tab" data-cat="agenda">Agendas</button>
+      <button class="vault-tab" data-cat="financial">Financial</button>
+      <button class="vault-tab" data-cat="committee">Committee Reports</button>
+      <button class="vault-tab" data-cat="governance">Governance</button>
+      <button class="vault-tab" data-cat="strategic">Strategic</button>
+    </div>
+    <div id="docList"></div>
+  </div>
+
 </div>
 
 <div class="footer">LINCOLN CENTER BOARD ROOM · CONFIDENTIAL · PREPARED FOR BOARD USE ONLY</div>
@@ -316,6 +348,74 @@ function updateClock(){
 }
 updateClock();
 setInterval(updateClock,30000);
+
+// Document Vault
+const documents=[
+  {name:"Executive Committee Meeting Agenda — March 11, 2026",cat:"agenda",date:"2026-03-04",size:"124 KB",pages:6},
+  {name:"Full Board Meeting Agenda — March 25, 2026",cat:"agenda",date:"2026-03-18",size:"198 KB",pages:12},
+  {name:"Finance & Audit Committee Agenda — April 8, 2026",cat:"agenda",date:"2026-04-01",size:"88 KB",pages:4},
+  {name:"FY2026 Q2 Financial Statements",cat:"financial",date:"2026-01-15",size:"342 KB",pages:18},
+  {name:"FY2026 Operating Budget vs. Actuals — YTD",cat:"financial",date:"2026-02-10",size:"256 KB",pages:14},
+  {name:"Endowment Performance Report — Q2 FY2026",cat:"financial",date:"2026-01-22",size:"290 KB",pages:16},
+  {name:"Capital Campaign Progress Report — February 2026",cat:"financial",date:"2026-02-20",size:"178 KB",pages:8},
+  {name:"Annual Fund Dashboard — February 2026",cat:"financial",date:"2026-02-24",size:"92 KB",pages:4},
+  {name:"Geffen Hall Phase 2 — Acoustic Consultant Report",cat:"committee",date:"2026-02-18",size:"1.2 MB",pages:34},
+  {name:"Technology Committee — Digital Ticketing RFP Summary",cat:"committee",date:"2026-02-12",size:"445 KB",pages:22},
+  {name:"Development Committee — Spring Cultivation Strategy",cat:"committee",date:"2026-02-05",size:"156 KB",pages:8},
+  {name:"Education & Community Committee — Summer for the City 2026 Proposal",cat:"committee",date:"2026-02-15",size:"210 KB",pages:10},
+  {name:"Investment Committee — Asset Allocation Review",cat:"committee",date:"2026-01-28",size:"380 KB",pages:20},
+  {name:"Board of Directors Roster & Committee Assignments 2025–26",cat:"governance",date:"2025-09-15",size:"64 KB",pages:3},
+  {name:"Nominating Committee — 2026 Board Slate Discussion Draft",cat:"governance",date:"2026-02-20",size:"48 KB",pages:2},
+  {name:"Bylaws & Governance Policies (Current)",cat:"governance",date:"2025-07-01",size:"520 KB",pages:28},
+  {name:"Conflict of Interest Disclosure Reminder — FY2026",cat:"governance",date:"2025-10-01",size:"36 KB",pages:2},
+  {name:"Strategic Plan 2024–2029 — Year 2 Progress Update",cat:"strategic",date:"2026-02-01",size:"680 KB",pages:32},
+  {name:"Digital Transformation Roadmap — 2026 Milestones",cat:"strategic",date:"2026-01-10",size:"310 KB",pages:15},
+  {name:"Accessibility Initiative — Progress & Next Steps",cat:"strategic",date:"2026-02-08",size:"195 KB",pages:9}
+];
+
+const catLabels={agenda:'Agenda',financial:'Financial',committee:'Committee',governance:'Governance',strategic:'Strategic'};
+const catIcons={agenda:'📋',financial:'💰',committee:'📊',governance:'⚖️',strategic:'🎯'};
+
+function renderDocs(filter,search){
+  const list=document.getElementById('docList');
+  let filtered=filter==='all'?documents:documents.filter(d=>d.cat===filter);
+  if(search){
+    const q=search.toLowerCase();
+    filtered=filtered.filter(d=>d.name.toLowerCase().includes(q));
+  }
+  filtered.sort((a,b)=>b.date.localeCompare(a.date));
+  if(!filtered.length){
+    list.innerHTML='<div style="padding:20px 0;text-align:center;color:var(--muted);font-size:13px">No documents found</div>';
+    return;
+  }
+  list.innerHTML=filtered.map(d=>{
+    const dt=new Date(d.date+'T12:00:00');
+    const dateStr=dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    return `<div class="doc-item"><span class="doc-icon">${catIcons[d.cat]||'📄'}</span><div class="doc-details"><div class="doc-name">${d.name}</div><div class="doc-meta"><span>${catLabels[d.cat]}</span><span>${dateStr}</span><span>${d.pages} pages</span><span>${d.size}</span></div></div><button class="doc-dl" onclick="downloadDoc('${d.name}')">Download</button></div>`;
+  }).join('');
+}
+
+function downloadDoc(name){
+  const slug=name.replace(/[^a-zA-Z0-9]+/g,'-').replace(/-+$/,'').toLowerCase();
+  const blob=new Blob(['[Placeholder — '+name+']'],{type:'application/pdf'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download=slug+'.pdf';document.body.appendChild(a);a.click();
+  document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+let activeFilter='all';
+document.getElementById('vaultTabs').addEventListener('click',e=>{
+  if(!e.target.classList.contains('vault-tab'))return;
+  document.querySelectorAll('.vault-tab').forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');
+  activeFilter=e.target.dataset.cat;
+  renderDocs(activeFilter,document.getElementById('docSearch').value);
+});
+document.getElementById('docSearch').addEventListener('input',e=>{
+  renderDocs(activeFilter,e.target.value);
+});
+renderDocs('all','');
 </script>
 </body>
 </html>
